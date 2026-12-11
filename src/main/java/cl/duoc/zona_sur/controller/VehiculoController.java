@@ -17,21 +17,21 @@ public class VehiculoController {
 
 
     @FXML
-    private TableColumn<Vehiculo,String> tableColumnPatente;
+    private TableColumn<Vehiculo, String> tableColumnPatente;
     @FXML
-    private TableColumn<Vehiculo,String> tableColumnMarca;
+    private TableColumn<Vehiculo, String> tableColumnMarca;
     @FXML
-    private TableColumn<Vehiculo,String> tableColumnModelo;
+    private TableColumn<Vehiculo, String> tableColumnModelo;
     @FXML
-    private TableColumn<Vehiculo,Integer> tableColumnAnio;
+    private TableColumn<Vehiculo, Integer> tableColumnAnio;
     @FXML
-    private TableColumn<Vehiculo,LocalDate> tableColumnFechaIngreso;
+    private TableColumn<Vehiculo, LocalDate> tableColumnFechaIngreso;
     @FXML
-    private TableColumn<Vehiculo,String> tableColumnEstado;
+    private TableColumn<Vehiculo, String> tableColumnEstado;
     @FXML
-    private TableColumn<Vehiculo,String> tableColumnCliente;
+    private TableColumn<Vehiculo, String> tableColumnCliente;
     @FXML
-    private TableColumn<Vehiculo,Double> tableColumnCostoTotal;
+    private TableColumn<Vehiculo, Double> tableColumnCostoTotal;
     @FXML
     private Button buttonAgregar;
     @FXML
@@ -102,13 +102,13 @@ public class VehiculoController {
     private TableView<Vehiculo> tableViewVehiculo;
 
     @FXML
-    public void initialize(){
+    public void initialize() {
         cargarTabla();
-        comboBoxTipo.getItems().addAll("Automovil","Camioneta");
+        comboBoxTipo.getItems().addAll("Automovil", "Camioneta");
         String tipo = comboBoxTipo.getValue();
         comboBoxTipo.setOnAction(event -> {
 
-            if("Automovil".equals(tipo)){
+            if ("Automovil".equals(tipo)) {
 
             } else if ("Camioneta".equals(tipo)) {
 
@@ -117,11 +117,10 @@ public class VehiculoController {
         });
     }
 
-    // textFieldPatente.getText().isEmpty() || textFieldMarca.getText().isEmpty() || textFieldModelo.getText().isEmpty() || textFieldTransmision.getText().isEmpty() || textFieldTraccion.getText().isEmpty() || textFieldNumeroPuertas.getText().isEmpty() || textFiedCapacidadCarga.getText().isEmpty() || textFieldAnio.getText().isEmpty() || textFieldHorasObra.getText().isEmpty() || textFieldDescripcionServicio.getText().isEmpty()
     @FXML
-    public void agregarVehiculo(){
-        try{
-            if(comboBoxTipo.getValue() == null){
+    public void agregarVehiculo() {
+        try {
+            if (comboBoxTipo.getValue() == null) {
                 labelMensaje.setText("Debe de escojer un tipo de vehiculo!.");
                 return;
             }
@@ -141,33 +140,32 @@ public class VehiculoController {
 
             String tipo = comboBoxTipo.getValue();
 
-            if(tipo.equals("Automovil")) {
+            if (tipo.equals("Automovil")) {
 
                 int numPuertas = Integer.parseInt(textFieldNumeroPuertas.getText());
                 String transmicion = textFieldTransmision.getText();
 
-                vehiculo = new Automovil(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,numPuertas,transmicion);
-            }else{
+                vehiculo = new Automovil(patente, marca, modelo, anio, kilometraje, descripcionServicio, manoObraEstimada, fechaIngreso, estado, numPuertas, transmicion);
+            } else {
                 String traccion = textFieldTraccion.getText();
                 double capacidadCarga = Double.parseDouble(textFiedCapacidadCarga.getText());
 
-                vehiculo = new Camioneta(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,traccion,capacidadCarga);
+                vehiculo = new Camioneta(patente, marca, modelo, anio, kilometraje, descripcionServicio, manoObraEstimada, fechaIngreso, estado, traccion, capacidadCarga);
             }
-            // PARA CUANDO TENGAMOS EL REPOSITORY
-            /*
-               boolean resp = new VehiculoRepository.agregarVehiculo(vehiculo);
-               if(resp){
-                cargaTabla();
+
+            boolean resp = new VehiculoRepository().agregarVehiculo(vehiculo);
+            if (resp) {
+                cargarTabla();
                 mostrarMensaje("Vehiculo Agregado!.");
                 limpiar();
-               }else{
+            } else {
                 mostrarMensaje("Vehiculo No Agregado!.");
-               }
-             */
+            }
 
-        } catch (NumberFormatException e){
+
+        } catch (NumberFormatException e) {
             labelMensaje.setText("Ingrese valores númericos válidos");
-        }catch(Exception ex){
+        } catch (Exception ex) {
             labelMensaje.setText(ex.getMessage());
         }
 
@@ -175,8 +173,7 @@ public class VehiculoController {
 
 
     @FXML
-    public void modificarVehiculo(){
-
+    public void modificarVehiculo() {
 
 
     }
@@ -185,31 +182,59 @@ public class VehiculoController {
     public void eliminarVehiculo() {
         try {
             Vehiculo v = tableViewVehiculo.getSelectionModel().getSelectedItem();
-            if(v == null){
+            if (v == null) {
                 labelMensaje.setText("Debe seleccionar un vehiculo!.");
                 return;
             }
 
-            /*
             boolean resp = new VehiculoRepository().eliminarVehiculo(v.getPatente());
-            if(resp){
+            if (resp) {
                 cargarTabla();
                 limpiar();
                 mostrarMensaje("Vehiculo Eliminado!.");
-            }else{
+            } else {
                 mostrarMensaje("Vehiculo No Eliminado!.");
             }
-            */
 
-        }catch (Exception ex){
+        } catch (Exception ex) {
             labelMensaje.setText(ex.getMessage());
         }
     }
 
     @FXML
-    public void buscarVehiculo(){
+    public void buscarVehiculo() {
+        try {
+            Vehiculo v;
 
+            String patente = textFieldPatente.getText();
+            v = new VehiculoRepository().obtenerVehiculo(patente);
+
+            //de aqui en adelante es igual:
+            if (v == null) {
+                labelMensaje.setText("Debe seleccionar un Vehiculo!");
+                return;
+            }
+            String tipo = v.getClass().getSimpleName();
+            comboBoxTipo.setValue(tipo);
+            textFieldPatente.setText(v.getPatente());
+            textFieldMarca.setText(v.getMarca() + "");
+            textFieldModelo.setText(v.getModelo() + "");
+            textFieldAnio.setText(v.getAnio() + "");
+
+            if (v instanceof Automovil a) {
+                textFieldNumeroPuertas.setText(((Automovil) v).getNumPuertas() + "");
+                textFieldTransmision.setText(((Automovil) v).getNumPuertas() + "");
+            } else if (v instanceof Camioneta c) {
+                textFieldTraccion.setText(((Camioneta) v).getTraccion() + "");
+                textFiedCapacidadCarga.setText(((Camioneta) v).getCapacidadCarga() + "");
+            }
+        } catch (Exception ex) {
+            labelMensaje.setText(ex.getMessage());
+        }
     }
+
+
+
 
     @FXML
     public void listarTodos(){
@@ -259,15 +284,8 @@ public class VehiculoController {
             tableColumnFechaIngreso.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
             tableColumnCostoTotal.setCellValueFactory(new PropertyValueFactory<>("costoFinal"));
 
-
-        /*
-        ObservableList<Vehiculo> data = FXCollections.observableArrayList( new VehiculoRepository().obtenerTransportes());
-        tableViewVehiculo.setItems(data);
-
-         */
-
-
-
+            ObservableList<Vehiculo> data = FXCollections.observableArrayList( new VehiculoRepository().obtenerVehiculos());
+            tableViewVehiculo.setItems(data);
 
         } catch (Exception ex) {
             mostrarMensaje(ex.getMessage());

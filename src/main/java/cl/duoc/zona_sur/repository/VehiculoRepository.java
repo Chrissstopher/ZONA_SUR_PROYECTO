@@ -127,7 +127,7 @@ public class VehiculoRepository {
         return resp;
     }
 
-    public ArrayList<Vehiculo> obtenerVehiculo() throws SQLException {
+    public ArrayList<Vehiculo> obtenerVehiculos() throws SQLException {
         ArrayList<Vehiculo> vehiculos =  new ArrayList<>();
         try {
             coneLocal = new Conexion().getCone();
@@ -192,4 +192,4 @@ public class VehiculoRepository {
         }
         return v;
     }
-}//lalala
+}
