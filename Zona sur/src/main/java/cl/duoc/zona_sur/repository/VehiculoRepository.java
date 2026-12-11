@@ -5,6 +5,7 @@ import cl.duoc.zona_sur.model.Camioneta;
 import cl.duoc.zona_sur.model.Vehiculo;
 import cl.duoc.zona_sur.utils.Conexion;
 
+
 import java.io.PrintWriter;
 import java.sql.*;
 import java.time.LocalDate;
@@ -21,7 +22,7 @@ public class VehiculoRepository {
         boolean resp = false;
         try {
             coneLocal = new Conexion().getCone();
-            String sql = ""; // hasta aca llegue
+            String sql = "INSERT INTO vehiculo VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"; // hasta aca llegue
             PreparedStatement ps = coneLocal.prepareStatement(sql);
             ps.setString(1,v.getMarca());
             ps.setString(2,v.getModelo());
@@ -44,15 +45,11 @@ public class VehiculoRepository {
                 ps.setNull(10,Types.VARCHAR);
                 ps.setString(11,c.getTraccion());
                 ps.setDouble(12,c.getCapacidadCarga());
-
             }
-
             int i = ps.executeUpdate();
             if(i == 1 ){
                 resp = true;
             }
-
-
         }catch (Exception ex){
             System.err.println(ex.getMessage());
         }finally {
@@ -81,23 +78,18 @@ public class VehiculoRepository {
                 ps.setString(10,a.getTransmicion());
                 ps.setNull(11,Types.VARCHAR);
                 ps.setNull(12,Types.DOUBLE);
-
             }else if (v instanceof Camioneta c ){
                 ps.setString(8,"Camioneta");
                 ps.setNull(9, Types.INTEGER);
                 ps.setNull(10,Types.VARCHAR);
                 ps.setString(11,c.getTraccion());
                 ps.setDouble(12,c.getCapacidadCarga());
-
             }
             ps.setString(1, v.getPatente()); //no quiere tomar el 13 asi que esta mal esto
-
             int i = ps.executeUpdate();
             if(i == 1 ){
                 resp = true;
             }
-
-
         }catch (Exception ex){
             System.err.println(ex.getMessage());
         }finally {
@@ -112,9 +104,7 @@ public class VehiculoRepository {
             coneLocal = new Conexion().getCone();
             String sql = "DELETE FROM vehiculo WHERE patente = ?";
             PreparedStatement ps = coneLocal.prepareStatement(sql);
-
             ps.setString(1,patente);
-
             int i = ps.executeUpdate();
             if(i == 1){
                 resp = true;
@@ -136,7 +126,6 @@ public class VehiculoRepository {
             ResultSet rs = ps.executeQuery();
             while (rs.next()){
                 Vehiculo v;
-
                 String patente = rs.getString(1);
                 String marca = rs.getString(2);
                 String modelo = rs.getString(3);
@@ -146,24 +135,18 @@ public class VehiculoRepository {
                 double manoObraEstimada = rs.getDouble(7);
                 LocalDate fechaIngreso = LocalDate.parse(rs.getString(8));
                 String estado = rs.getString(9);
-
                 String tipo = rs.getString(10);
                 if(tipo.equals("Automovil")){
                     int numPuertas = rs.getInt(11);
                     String transmicion = rs.getString(12);
-
                     v = new Automovil(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,numPuertas,transmicion);
-
                 }else{
                     String traccion = rs.getString(13);
                     double capacidadCarga = rs.getDouble(14);
-
                     v = new Camioneta(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,traccion,capacidadCarga);
                 }
                 vehiculos.add(v);
-
             }
-
         }catch (Exception ex ){
             System.err.println(ex.getMessage());
         }finally {
@@ -181,9 +164,6 @@ public class VehiculoRepository {
             ps.setString(1,marca);
             ResultSet rs = ps.getResultSet();
             while (rs.next()){
-
-
-
             }
         }catch (Exception ex){
             System.err.println(ex.getMessage());

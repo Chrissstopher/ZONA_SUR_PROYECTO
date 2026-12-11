@@ -15,7 +15,6 @@ public abstract class Vehiculo {
     protected String estado;
 
 
-
     public Vehiculo() {
     }
 

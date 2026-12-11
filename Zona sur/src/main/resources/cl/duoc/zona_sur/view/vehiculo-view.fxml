@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane fx:controller="cl.duoc.zona_sur.controller.VehiculoController" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="619.0" prefWidth="834.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="619.0" prefWidth="834.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.zona_sur.controller.VehiculoController">
    <center>
       <Pane prefHeight="590.0" prefWidth="817.0" BorderPane.alignment="CENTER">
          <children>
@@ -45,10 +45,10 @@
                   <TableColumn fx:id="tableColumnCostoTotal" prefWidth="147.20001220703125" text="Costo total" />
               </columns>
             </TableView>
-            <Button fx:id="buttonAgregar" layoutX="290.0" layoutY="27.0" mnemonicParsing="false" text="Agregar" />
-            <Button fx:id="buttonEliminar" layoutX="408.0" layoutY="27.0" mnemonicParsing="false" text="Eliminar" />
-            <Button fx:id="buttonModificar" layoutX="286.0" layoutY="75.0" mnemonicParsing="false" text="Modificar" />
-            <Button fx:id="buttonBuscar" layoutX="412.0" layoutY="75.0" mnemonicParsing="false" text="Buscar" />
+            <Button fx:id="buttonAgregar" layoutX="290.0" layoutY="27.0" mnemonicParsing="false" onAction="#agregarVehiculo" text="Agregar" />
+            <Button fx:id="buttonEliminar" layoutX="408.0" layoutY="27.0" mnemonicParsing="false" onAction="#eliminarVehiculo" text="Eliminar" />
+            <Button fx:id="buttonModificar" layoutX="286.0" layoutY="75.0" mnemonicParsing="false" onAction="#modificarVehiculo" text="Modificar" />
+            <Button fx:id="buttonBuscar" layoutX="412.0" layoutY="75.0" mnemonicParsing="false" onAction="#buscarVehiculo" text="Buscar" />
             <ComboBox fx:id="comboBoxTipo" layoutX="595.0" layoutY="63.0" prefWidth="150.0" />
             <Label fx:id="labelTipoVehiculo" layoutX="595.0" layoutY="39.0" text="Tipo vehiculo" />
             <Label fx:id="labelMensaje" layoutX="31.0" layoutY="576.0" text="-" />

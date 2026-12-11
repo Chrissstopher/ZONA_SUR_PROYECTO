@@ -9,4 +9,12 @@ module cl.duoc.zona_sur {
 
     opens cl.duoc.zona_sur to javafx.fxml;
     exports cl.duoc.zona_sur;
+
+    opens cl.duoc.zona_sur.model to javafx.fxml;
+    exports cl.duoc.zona_sur.model;
+
+    opens cl.duoc.zona_sur.controller to javafx.fxml;
+    exports cl.duoc.zona_sur.controller;
+
+
 }
