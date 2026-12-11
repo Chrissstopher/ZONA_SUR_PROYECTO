@@ -69,7 +69,7 @@ public abstract class Vehiculo {
 
     public void setAnio(int anio) {
         if(anio < 1990 || anio > 2026){
-            throw new IllegalArgumentException("Error, el aÃ±o del vehiculo debe de estar entre 1990 y 2026!.");
+            throw new IllegalArgumentException("Error, el año del vehiculo debe de estar entre 1990 y 2026!.");
         }
         this.anio = anio;
     }
@@ -135,7 +135,7 @@ public abstract class Vehiculo {
     public String getNombreCliente() {
         return (cliente != null) ? cliente.getNombreCompleto() : "Sin cliente";
     }
-
+    // Y este getter para que tableColumnCostoTotal funcione:
     public double getCostoFinal() {
         return calcularCostoFinal();
     }

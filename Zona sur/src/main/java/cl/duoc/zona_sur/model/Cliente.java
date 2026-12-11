@@ -55,7 +55,7 @@ public class Cliente {
         this.correoElectronico = correoElectronico;
     }
 
-
+    // Clave para que el ComboBox muestre el RUT y Nombre del cliente
     @Override
     public String toString() {
         return rut + " - " + nombreCompleto;

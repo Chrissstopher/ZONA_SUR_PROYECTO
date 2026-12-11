@@ -20,7 +20,7 @@ public class Automovil extends Vehiculo {
     }
 
     public void setNumPuertas(int numPuertas) {
-        if(numPuertas != 3 || numPuertas != 5){
+        if(numPuertas != 3 && numPuertas != 5){
             throw  new IllegalArgumentException("Debe ingresar un valor numerico de 3 o 5 puertas!.");
         }
         this.numPuertas = numPuertas;

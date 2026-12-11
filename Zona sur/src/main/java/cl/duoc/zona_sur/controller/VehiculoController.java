@@ -1,5 +1,11 @@
 package cl.duoc.zona_sur.controller;
 
+import cl.duoc.zona_sur.model.Cliente;
+import cl.duoc.zona_sur.repository.ClienteRepository;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 import cl.duoc.zona_sur.model.Automovil;
 import cl.duoc.zona_sur.model.Camioneta;
 import cl.duoc.zona_sur.model.Vehiculo;
@@ -100,22 +106,29 @@ public class VehiculoController {
     private TextField textFieldDescripcionServicio;
     @FXML
     private TableView<Vehiculo> tableViewVehiculo;
+    @FXML
+    private ComboBox<Cliente> comboBoxCliente;
+    @FXML
+    private Button buttonNuevoCliente;
 
     @FXML
     public void initialize() {
         cargarTabla();
+        cargarClientes();
         comboBoxTipo.getItems().addAll("Automovil", "Camioneta");
-        String tipo = comboBoxTipo.getValue();
         configurarEstadoBotones(false);
+
         comboBoxTipo.setOnAction(event -> {
+            String tipoSeleccionado = comboBoxTipo.getValue();
+            boolean esAuto = "Automovil".equals(tipoSeleccionado);
+            boolean esCamioneta = "Camioneta".equals(tipoSeleccionado);
 
-            if ("Automovil".equals(tipo)) {
-
-            } else if ("Camioneta".equals(tipo)) {
-
-            }
-
+            textFieldNumeroPuertas.setDisable(!esAuto);
+            textFieldTransmision.setDisable(!esAuto);
+            textFieldTraccion.setDisable(!esCamioneta);
+            textFiedCapacidadCarga.setDisable(!esCamioneta);
         });
+
     }
 
     @FXML
@@ -153,6 +166,17 @@ public class VehiculoController {
 
                 vehiculo = new Camioneta(patente, marca, modelo, anio, kilometraje, descripcionServicio, manoObraEstimada, fechaIngreso, estado, traccion, capacidadCarga);
             }
+            Cliente clienteSeleccionado = comboBoxCliente.getValue();
+            if (clienteSeleccionado == null) {
+                labelMensaje.setText("Debe seleccionar un cliente.");
+                return;
+            }
+            int cantidadVehiculos = new ClienteRepository().contarVehiculosPorCliente(clienteSeleccionado.getRut());
+            if (cantidadVehiculos >= 5) {
+                mostrarMensaje("El cliente " + clienteSeleccionado.getNombreCompleto() + " ya tiene el máximo de 5 vehículos.");
+                return;
+            }
+            vehiculo.setCliente(clienteSeleccionado);
 
             boolean resp = new VehiculoRepository().agregarVehiculo(vehiculo);
             if (resp) {
@@ -208,7 +232,7 @@ public class VehiculoController {
 
                 vehiculo = new Camioneta(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,traccion,capacidadCarga);
             }
-
+                vehiculo.setCliente(comboBoxCliente.getValue());
 
             boolean resp = new VehiculoRepository().modificarVehiculo(vehiculo);
             if(resp){
@@ -259,7 +283,6 @@ public class VehiculoController {
             String patente = textFieldPatente.getText();
             v = new VehiculoRepository().obtenerVehiculo(patente);
 
-            //de aqui en adelante es igual:
             if (v == null) {
                 labelMensaje.setText("Debe seleccionar un Vehiculo!");
                 return;
@@ -270,10 +293,11 @@ public class VehiculoController {
             textFieldMarca.setText(v.getMarca() + "");
             textFieldModelo.setText(v.getModelo() + "");
             textFieldAnio.setText(v.getAnio() + "");
+            comboBoxCliente.setValue(v.getCliente());
 
             if (v instanceof Automovil a) {
                 textFieldNumeroPuertas.setText(((Automovil) v).getNumPuertas() + "");
-                textFieldTransmision.setText(((Automovil) v).getNumPuertas() + "");
+                textFieldTransmision.setText(((Automovil) v).getTransmicion() + "");
             } else if (v instanceof Camioneta c) {
                 textFieldTraccion.setText(((Camioneta) v).getTraccion() + "");
                 textFiedCapacidadCarga.setText(((Camioneta) v).getCapacidadCarga() + "");
@@ -315,6 +339,7 @@ public class VehiculoController {
         datePickerFechaIngreso.setValue(null);
         tableViewVehiculo.getSelectionModel().clearSelection();
         labelMensaje.setText("-");
+        comboBoxCliente.getSelectionModel().clearSelection();
         configurarEstadoBotones(false);
 
     }
@@ -331,7 +356,7 @@ public class VehiculoController {
             tableColumnAnio.setCellValueFactory(new PropertyValueFactory<>("anio"));
             tableColumnMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
             tableColumnModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
-            tableColumnCliente.setCellValueFactory(new PropertyValueFactory<>("cliente"));
+            tableColumnCliente.setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
             tableColumnEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
             tableColumnFechaIngreso.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
             tableColumnCostoTotal.setCellValueFactory(new PropertyValueFactory<>("costoFinal"));
@@ -344,10 +369,33 @@ public class VehiculoController {
         }
     }
     private void configurarEstadoBotones(boolean modoEdicion) {
+
         buttonAgregar.setDisable(modoEdicion);
         buttonBuscar.setDisable(modoEdicion);
-
         buttonModificar.setDisable(!modoEdicion);
         buttonEliminar.setDisable(!modoEdicion);
+    }
+    private void cargarClientes() {
+        try {
+            ObservableList<Cliente> clientes = FXCollections.observableArrayList(new ClienteRepository().obtenerClientes());
+            comboBoxCliente.setItems(clientes);
+        } catch (Exception ex) {
+            labelMensaje.setText("Error al cargar clientes: " + ex.getMessage());
+        }
+    }
+    @FXML
+    public void abrirVentanaCliente() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/zona_sur/view/cliente-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Gestión de Clientes - Zona Sur");
+            stage.setScene(new Scene(root));
+            stage.showAndWait();
+
+            cargarClientes();
+        } catch (Exception ex) {
+            mostrarMensaje("Error al abrir ventana de clientes: " + ex.getMessage());
+        }
     }
 }
