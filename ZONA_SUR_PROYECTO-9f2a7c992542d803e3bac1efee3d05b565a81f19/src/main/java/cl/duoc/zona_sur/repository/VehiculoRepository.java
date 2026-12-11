@@ -21,7 +21,7 @@ public class VehiculoRepository {
         boolean resp = false;
         try {
             coneLocal = new Conexion().getCone();
-            String sql = ""; // hasta aca llegue
+            String sql = "INSERT INTO vehiculo VALUES "; // hasta aca llegue
             PreparedStatement ps = coneLocal.prepareStatement(sql);
             ps.setString(1,v.getMarca());
             ps.setString(2,v.getModelo());
@@ -127,7 +127,7 @@ public class VehiculoRepository {
         return resp;
     }
 
-    public ArrayList<Vehiculo> obtenerVehiculo() throws SQLException {
+    public ArrayList<Vehiculo> obtenerVehiculos() throws SQLException {
         ArrayList<Vehiculo> vehiculos =  new ArrayList<>();
         try {
             coneLocal = new Conexion().getCone();
