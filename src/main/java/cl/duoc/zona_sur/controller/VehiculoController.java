@@ -6,6 +6,7 @@ import cl.duoc.zona_sur.model.Vehiculo;
 import cl.duoc.zona_sur.repository.VehiculoRepository;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -24,7 +25,7 @@ public class VehiculoController {
     @FXML
     private TableColumn<Vehiculo,Integer> tableColumnAnio;
     @FXML
-    private TableColumn tableColumnFechaIngreso;
+    private TableColumn<Vehiculo,LocalDate> tableColumnFechaIngreso;
     @FXML
     private TableColumn<Vehiculo,String> tableColumnEstado;
     @FXML
@@ -107,64 +108,102 @@ public class VehiculoController {
         String tipo = comboBoxTipo.getValue();
         comboBoxTipo.setOnAction(event -> {
 
-        if("Automovil".equals(tipo)){
+            if("Automovil".equals(tipo)){
 
-        } else if ("Camioneta".equals(tipo)) {
+            } else if ("Camioneta".equals(tipo)) {
 
-        }
+            }
 
         });
     }
 
+    // textFieldPatente.getText().isEmpty() || textFieldMarca.getText().isEmpty() || textFieldModelo.getText().isEmpty() || textFieldTransmision.getText().isEmpty() || textFieldTraccion.getText().isEmpty() || textFieldNumeroPuertas.getText().isEmpty() || textFiedCapacidadCarga.getText().isEmpty() || textFieldAnio.getText().isEmpty() || textFieldHorasObra.getText().isEmpty() || textFieldDescripcionServicio.getText().isEmpty()
     @FXML
-    public void registrarVehiculo(){
+    public void agregarVehiculo(){
         try{
-            if(textFieldPatente.getText().isEmpty() || textFieldMarca.getText().isEmpty() || textFieldModelo.getText().isEmpty() || textFieldTransmision.getText().isEmpty() || textFieldTraccion.getText().isEmpty() || textFieldNumeroPuertas.getText().isEmpty() || textFiedCapacidadCarga.getText().isEmpty() || textFieldAnio.getText().isEmpty() || textFieldHorasObra.getText().isEmpty() || textFieldDescripcionServicio.getText().isEmpty()){
-                labelMensaje.setText("Debe llenar los campos obligatorios");
+            if(comboBoxTipo.getValue() == null){
+                labelMensaje.setText("Debe de escojer un tipo de vehiculo!.");
                 return;
-
             }
-            String patente = textFieldPatente.getText().trim();
-            String marca = textFieldMarca.getText().trim();
-            String modelo = textFieldModelo.getText().trim();
-            Integer anio = Integer.valueOf(textFieldAnio.getText().trim());
-            Double kilometraje = Double.valueOf(textFieldKilometraje.getText().trim());
-            String descripcionServicio = textFieldDescripcionServicio.getText().trim();
-            Double manoObraEstimada = Double.valueOf(textFieldHorasObra.getText().trim());
-            LocalDate fechaIngreso = LocalDate.parse(datePickerFechaIngreso.getValue().toString());
-            String estado = textFieldEstado.getText().trim();
-
-            String tipo = comboBoxTipo.getValue().toString();
 
             Vehiculo vehiculo;
-            if(tipo.equalsIgnoreCase("Automovil")) {
-                int numPuertas = Integer.parseInt(textFieldNumeroPuertas.getText().trim());
-                String transmicion = textFieldTransmision.getText().trim();
+
+
+            String patente = textFieldPatente.getText();
+            String marca = textFieldMarca.getText();
+            String modelo = textFieldModelo.getText();
+            int anio = Integer.parseInt(textFieldAnio.getText());
+            double kilometraje = Double.parseDouble(textFieldKilometraje.getText());
+            String descripcionServicio = textFieldDescripcionServicio.getText();
+            double manoObraEstimada = Double.parseDouble(textFieldHorasObra.getText());
+            LocalDate fechaIngreso = datePickerFechaIngreso.getValue();
+            String estado = textFieldEstado.getText();
+
+            String tipo = comboBoxTipo.getValue();
+
+            if(tipo.equals("Automovil")) {
+
+                int numPuertas = Integer.parseInt(textFieldNumeroPuertas.getText());
+                String transmicion = textFieldTransmision.getText();
 
                 vehiculo = new Automovil(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,numPuertas,transmicion);
-            } else if (tipo.equalsIgnoreCase("Camioneta")) {
-                String traccion = textFieldTraccion.getText().trim();
-                double capacidadCarga = Double.parseDouble(textFiedCapacidadCarga.getText().trim());
+            }else{
+                String traccion = textFieldTraccion.getText();
+                double capacidadCarga = Double.parseDouble(textFiedCapacidadCarga.getText());
 
                 vehiculo = new Camioneta(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,traccion,capacidadCarga);
             }
+            // PARA CUANDO TENGAMOS EL REPOSITORY
+            /*
+               boolean resp = new VehiculoRepository.agregarVehiculo(vehiculo);
+               if(resp){
+                cargaTabla();
+                mostrarMensaje("Vehiculo Agregado!.");
+                limpiar();
+               }else{
+                mostrarMensaje("Vehiculo No Agregado!.");
+               }
+             */
 
         } catch (NumberFormatException e){
             labelMensaje.setText("Ingrese valores númericos válidos");
         }catch(Exception ex){
-        labelMensaje.setText(ex.getMessage());
+            labelMensaje.setText(ex.getMessage());
         }
 
     }
 
+
     @FXML
     public void modificarVehiculo(){
+
+
 
     }
 
     @FXML
-    public void elimiarVehiculo(){
+    public void eliminarVehiculo() {
+        try {
+            Vehiculo v = tableViewVehiculo.getSelectionModel().getSelectedItem();
+            if(v == null){
+                labelMensaje.setText("Debe seleccionar un vehiculo!.");
+                return;
+            }
 
+            /*
+            boolean resp = new VehiculoRepository().eliminarVehiculo(v.getPatente());
+            if(resp){
+                cargarTabla();
+                limpiar();
+                mostrarMensaje("Vehiculo Eliminado!.");
+            }else{
+                mostrarMensaje("Vehiculo No Eliminado!.");
+            }
+            */
+
+        }catch (Exception ex){
+            labelMensaje.setText(ex.getMessage());
+        }
     }
 
     @FXML
@@ -174,7 +213,7 @@ public class VehiculoController {
 
     @FXML
     public void listarTodos(){
-    cargarTabla();
+        cargarTabla();
     }
 
     @FXML
@@ -210,23 +249,31 @@ public class VehiculoController {
     }
 
     public void cargarTabla(){
-    try {
-        tableColumnPatente.setCellValueFactory(new PropertyValueFactory<>("patente"));
-        tableColumnAnio.setCellValueFactory(new PropertyValueFactory<>("anio"));
-        tableColumnMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
-        tableColumnModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
-        tableColumnCliente.setCellValueFactory(new PropertyValueFactory<>("cliente"));
-        tableColumnEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
-        tableColumnFechaIngreso.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
-        tableColumnCostoTotal.setCellValueFactory(new PropertyValueFactory<>("costoFinal"));
+        try {
+            tableColumnPatente.setCellValueFactory(new PropertyValueFactory<>("patente"));
+            tableColumnAnio.setCellValueFactory(new PropertyValueFactory<>("anio"));
+            tableColumnMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
+            tableColumnModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
+            tableColumnCliente.setCellValueFactory(new PropertyValueFactory<>("cliente"));
+            tableColumnEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+            tableColumnFechaIngreso.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
+            tableColumnCostoTotal.setCellValueFactory(new PropertyValueFactory<>("costoFinal"));
+
+
+        /*
         ObservableList<Vehiculo> data = FXCollections.observableArrayList( new VehiculoRepository().obtenerTransportes());
         tableViewVehiculo.setItems(data);
 
-        labelCantidadTransportes.setText(String.valueOf(data.size()));
+         */
 
 
-    } catch (Exception ex) {
-        mostrarMensaje(ex.getMessage());
+
+
+        } catch (Exception ex) {
+            mostrarMensaje(ex.getMessage());
+        }
     }
-    }
+
+
+
 }
