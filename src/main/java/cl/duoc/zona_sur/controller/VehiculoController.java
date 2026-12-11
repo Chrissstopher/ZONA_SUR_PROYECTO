@@ -291,5 +291,4 @@ public class VehiculoController {
             mostrarMensaje(ex.getMessage());
         }
     }
-
 }
