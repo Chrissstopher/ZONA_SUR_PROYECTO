@@ -12,6 +12,7 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.time.LocalDate;
+import java.util.concurrent.ExecutionException;
 
 public class VehiculoController {
 
@@ -153,19 +154,19 @@ public class VehiculoController {
 
                 vehiculo = new Camioneta(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,traccion,capacidadCarga);
             }
-            // PARA CUANDO TENGAMOS EL REPOSITORY
-            /*
-               boolean resp = new VehiculoRepository.agregarVehiculo(vehiculo);
+
+
+               boolean resp = new VehiculoRepository().agregarVehiculo(vehiculo);
                if(resp){
-                cargaTabla();
+                cargarTabla();
                 mostrarMensaje("Vehiculo Agregado!.");
                 limpiar();
                }else{
                 mostrarMensaje("Vehiculo No Agregado!.");
                }
-             */
 
-        } catch (NumberFormatException e){
+
+        } catch (NumberFormatException ex){
             labelMensaje.setText("Ingrese valores númericos válidos");
         }catch(Exception ex){
             labelMensaje.setText(ex.getMessage());
@@ -176,6 +177,56 @@ public class VehiculoController {
 
     @FXML
     public void modificarVehiculo(){
+        try{
+            if(comboBoxTipo.getValue() == null){
+                labelMensaje.setText("Debe de escojer un tipo de vehiculo!.");
+                return;
+            }
+
+            Vehiculo vehiculo;
+
+
+            String patente = textFieldPatente.getText();
+            String marca = textFieldMarca.getText();
+            String modelo = textFieldModelo.getText();
+            int anio = Integer.parseInt(textFieldAnio.getText());
+            double kilometraje = Double.parseDouble(textFieldKilometraje.getText());
+            String descripcionServicio = textFieldDescripcionServicio.getText();
+            double manoObraEstimada = Double.parseDouble(textFieldHorasObra.getText());
+            LocalDate fechaIngreso = datePickerFechaIngreso.getValue();
+            String estado = textFieldEstado.getText();
+
+            String tipo = comboBoxTipo.getValue();
+
+            if(tipo.equals("Automovil")) {
+
+                int numPuertas = Integer.parseInt(textFieldNumeroPuertas.getText());
+                String transmicion = textFieldTransmision.getText();
+
+                vehiculo = new Automovil(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,numPuertas,transmicion);
+            }else{
+                String traccion = textFieldTraccion.getText();
+                double capacidadCarga = Double.parseDouble(textFiedCapacidadCarga.getText());
+
+                vehiculo = new Camioneta(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,traccion,capacidadCarga);
+            }
+
+
+            boolean resp = new VehiculoRepository().modificarVehiculo(vehiculo);
+            if(resp){
+                cargarTabla();
+                mostrarMensaje("Vehiculo Modificado!.");
+                limpiar();
+            }else{
+                mostrarMensaje("Vehiculo No Modificado!.");
+            }
+
+
+        } catch (NumberFormatException ex){
+            labelMensaje.setText("Ingrese valores númericos válidos");
+        }catch(Exception ex){
+            labelMensaje.setText(ex.getMessage());
+        }
 
 
 
@@ -190,7 +241,6 @@ public class VehiculoController {
                 return;
             }
 
-            /*
             boolean resp = new VehiculoRepository().eliminarVehiculo(v.getPatente());
             if(resp){
                 cargarTabla();
@@ -199,7 +249,6 @@ public class VehiculoController {
             }else{
                 mostrarMensaje("Vehiculo No Eliminado!.");
             }
-            */
 
         }catch (Exception ex){
             labelMensaje.setText(ex.getMessage());
@@ -260,11 +309,11 @@ public class VehiculoController {
             tableColumnCostoTotal.setCellValueFactory(new PropertyValueFactory<>("costoFinal"));
 
 
-        /*
-        ObservableList<Vehiculo> data = FXCollections.observableArrayList( new VehiculoRepository().obtenerTransportes());
+
+        ObservableList<Vehiculo> data = FXCollections.observableArrayList( new VehiculoRepository().obtenerVehiculos());
         tableViewVehiculo.setItems(data);
 
-         */
+
 
 
 
