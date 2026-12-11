@@ -6,6 +6,7 @@ module cl.duoc.zona_sur {
     requires com.dlsc.formsfx;
     requires org.kordamp.bootstrapfx.core;
     requires java.sql;
+    requires jdk.compiler;
 
     opens cl.duoc.zona_sur to javafx.fxml;
     exports cl.duoc.zona_sur;

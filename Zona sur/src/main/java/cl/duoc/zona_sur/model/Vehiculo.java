@@ -13,6 +13,7 @@ public abstract class Vehiculo {
     protected double manoObraEstimada;
     protected LocalDate fechaIngreso;
     protected String estado;
+    protected Cliente cliente;
 
 
     public Vehiculo() {
@@ -28,6 +29,14 @@ public abstract class Vehiculo {
         setManoObraEstimada(manoObraEstimada);
         setFechaIngreso(fechaIngreso);
         setEstado(estado);
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
     }
 
     public String getPatente() {
@@ -60,7 +69,7 @@ public abstract class Vehiculo {
 
     public void setAnio(int anio) {
         if(anio < 1990 || anio > 2026){
-            throw new IllegalArgumentException("Error, el año del vehiculo debe de estar entre 1990 y 2026!.");
+            throw new IllegalArgumentException("Error, el aÃ±o del vehiculo debe de estar entre 1990 y 2026!.");
         }
         this.anio = anio;
     }
@@ -123,5 +132,12 @@ public abstract class Vehiculo {
 
     public abstract double calcularCostoFinal();
 
+    public String getNombreCliente() {
+        return (cliente != null) ? cliente.getNombreCompleto() : "Sin cliente";
+    }
+
+    public double getCostoFinal() {
+        return calcularCostoFinal();
+    }
 
 }
