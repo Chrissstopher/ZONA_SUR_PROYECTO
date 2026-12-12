@@ -217,4 +217,24 @@ public class VehiculoRepository {
         }
         return v;
     }
+
+    public int contarVehiculosActivosPorTipo(String tipo) throws SQLException {
+        int cantidad = 0;
+        try {
+            coneLocal = new Conexion().getCone();
+            String sql = "SELECT COUNT(*) FROM vehiculo WHERE tipo = ? AND estado <> 'Entregado'";
+            PreparedStatement ps = coneLocal.prepareStatement(sql);
+            ps.setString(1, tipo);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                cantidad = rs.getInt(1);
+            }
+        } catch (Exception ex) {
+            System.err.println("Error al contar vehículos por tipo: " + ex.getMessage());
+        } finally {
+            if (coneLocal != null) coneLocal.close();
+        }
+        return cantidad;
+    }
 }

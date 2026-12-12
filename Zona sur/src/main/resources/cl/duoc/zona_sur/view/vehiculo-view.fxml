@@ -55,7 +55,7 @@
             <TextField fx:id="textFieldAnio" layoutX="600.0" layoutY="135.0" prefHeight="25.0" prefWidth="250.0" />
 
             <Label fx:id="labelEstado" layoutX="600.0" layoutY="170.0" text="Estado:" />
-            <ComboBox fx:id="comboBoxEstado" layoutX="600.0" layoutY="190.0" prefHeight="25.0" prefWidth="250.0" />
+            <TextField fx:id="textFieldEstado" layoutX="600.0" layoutY="190.0" prefHeight="25.0" prefWidth="250.0" />
 
             <Label fx:id="labelTraccion" layoutX="600.0" layoutY="280.0" text="Tracción:" />
             <TextField fx:id="textFieldTraccion" layoutX="600.0" layoutY="300.0" prefHeight="25.0" prefWidth="118.0" />

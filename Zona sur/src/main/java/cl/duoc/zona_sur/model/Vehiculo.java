@@ -44,7 +44,17 @@ public abstract class Vehiculo {
     }
 
     public void setPatente(String patente) {
-        this.patente = patente;
+        if (patente == null || patente.trim().isEmpty()) {
+            throw new IllegalArgumentException("La patente no puede estar vacía.");
+        }
+
+        String patenteLimpia = patente.trim().toUpperCase();
+
+        if (!patenteLimpia.matches("^([A-Z]{4}[0-9]{2}|[A-Z]{2}[0-9]{4})$")) {
+            throw new IllegalArgumentException("Formato de patente inválido. Debe ser 4 letras y 2 números (ej: BCDF12) o 2 letras y 4 números (ej: AB1234).");
+        }
+
+        this.patente = patenteLimpia;
     }
 
     public String getMarca() {
