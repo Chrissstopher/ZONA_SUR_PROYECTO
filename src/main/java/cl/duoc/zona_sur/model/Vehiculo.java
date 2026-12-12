@@ -2,7 +2,7 @@ package cl.duoc.zona_sur.model;
 
 import java.time.LocalDate;
 
-public abstract class Vehiculo {
+public abstract class Vehiculo implements Cotizable {
 
     protected String patente;
     protected String marca;
@@ -13,7 +13,7 @@ public abstract class Vehiculo {
     protected double manoObraEstimada;
     protected LocalDate fechaIngreso;
     protected String estado;
-
+    protected Cliente cliente;
 
 
     public Vehiculo() {
@@ -31,12 +31,30 @@ public abstract class Vehiculo {
         setEstado(estado);
     }
 
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
+    }
+
     public String getPatente() {
         return patente;
     }
-
+    
     public void setPatente(String patente) {
-        this.patente = patente;
+        if (patente == null || patente.trim().isEmpty()) {
+            throw new IllegalArgumentException("La patente no puede estar vacía.");
+        }
+
+        String patenteLimpia = patente.trim().toUpperCase();
+
+        if (!patenteLimpia.matches("^([A-Z]{4}[0-9]{2}|[A-Z]{2}[0-9]{4})$")) {
+            throw new IllegalArgumentException("Formato de patente inválido. Debe ser 4 letras y 2 números (ej: BCDF12) o 2 letras y 4 números (ej: AB1234).");
+        }
+
+        this.patente = patenteLimpia;
     }
 
     public String getMarca() {
@@ -44,6 +62,17 @@ public abstract class Vehiculo {
     }
 
     public void setMarca(String marca) {
+        if (marca == null || marca.trim().isEmpty()) {
+            throw new IllegalArgumentException("La marca no puede estar vacía.");
+        }
+
+        String marcaLimpia = marca.trim();
+
+        for (int i = 0; i < marcaLimpia.length(); i++) {
+            if (Character.isDigit(marcaLimpia.charAt(i))) {
+                throw new IllegalArgumentException("La marca no puede contener números.");
+            }
+        }
         this.marca = marca;
     }
 
@@ -52,6 +81,9 @@ public abstract class Vehiculo {
     }
 
     public void setModelo(String modelo) {
+        if (modelo == null || modelo.trim().isEmpty()) {
+            throw new IllegalArgumentException("El modelo no puede estar vacía.");
+        }
         this.modelo = modelo;
     }
 
@@ -71,6 +103,12 @@ public abstract class Vehiculo {
     }
 
     public void setKilometraje(double kilometraje) {
+        if (kilometraje < 0) {
+            throw new IllegalArgumentException("El kilometraje no puede ser negativo.");
+        }
+        if (kilometraje > 1500000) {
+            throw new IllegalArgumentException("El kilometraje ingresado supera el límite permitido (1.500.000 km).");
+        }
         this.kilometraje = kilometraje;
     }
 
@@ -79,6 +117,9 @@ public abstract class Vehiculo {
     }
 
     public void setDescripcionServicio(String descripcionServicio) {
+        if (descripcionServicio == null || descripcionServicio.trim().isEmpty()) {
+            throw new IllegalArgumentException("La descripcion del servicio no puede ser nula ni estar vacia!.");
+        }
         this.descripcionServicio = descripcionServicio;
     }
 
@@ -87,6 +128,9 @@ public abstract class Vehiculo {
     }
 
     public void setManoObraEstimada(double manoObraEstimada) {
+        if (manoObraEstimada <= 0 ) {
+            throw new IllegalArgumentException("Las horas de mano de obra deben ser mayores a 0.");
+        }
         this.manoObraEstimada = manoObraEstimada;
     }
 
@@ -95,6 +139,14 @@ public abstract class Vehiculo {
     }
 
     public void setFechaIngreso(LocalDate fechaIngreso) {
+        if (fechaIngreso == null) {
+            throw new IllegalArgumentException("La fecha de ingreso es obligatoria.");
+        }
+
+        if (fechaIngreso.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("La fecha de ingreso no puede ser anterior al día de hoy.");
+        }
+
         this.fechaIngreso = fechaIngreso;
     }
 
@@ -124,5 +176,12 @@ public abstract class Vehiculo {
 
     public abstract double calcularCostoFinal();
 
+    public String getNombreCliente() {
+        return (cliente != null) ? cliente.getNombreCompleto() : "Sin cliente";
+    }
+    // Y este getter para que tableColumnCostoTotal funcione:
+    public double getCostoFinal() {
+        return calcularCostoFinal();
+    }
 
 }

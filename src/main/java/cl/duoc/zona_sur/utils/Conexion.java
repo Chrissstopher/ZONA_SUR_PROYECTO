@@ -8,7 +8,7 @@ public class Conexion {
 
     public Conexion(){
         try{
-            String url = "jdbc:mysql://localhost:3306/vehiculo";
+            String url = "jdbc:mysql://localhost:3306/zona_sur";
             String user = "root";
             String pass = "";
 
@@ -17,10 +17,7 @@ public class Conexion {
         }catch (Exception ex){
             System.err.println(ex.getMessage());
         }
-
     }
-
-
     public Connection getCone() {
         return cone;
     }

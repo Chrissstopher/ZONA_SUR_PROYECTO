@@ -31,7 +31,7 @@ public class Camioneta extends Vehiculo{
     }
 
     public void setCapacidadCarga(double capacidadCarga) {
-        if(capacidadCarga < 300 && capacidadCarga > 1500){
+        if(capacidadCarga < 300 || capacidadCarga > 1500){
             throw new IllegalArgumentException("La carga debe estar entre 300 y 1500!.");
         }
         this.capacidadCarga = capacidadCarga;
@@ -53,4 +53,9 @@ public class Camioneta extends Vehiculo{
     }
 
 
+    @Override
+    public double calcularCostoTotal() {
+        double valorHora = 35000; //
+        return getManoObraEstimada() * valorHora;
+    }
 }

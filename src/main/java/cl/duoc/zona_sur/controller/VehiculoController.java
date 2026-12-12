@@ -1,5 +1,11 @@
 package cl.duoc.zona_sur.controller;
 
+import cl.duoc.zona_sur.model.Cliente;
+import cl.duoc.zona_sur.repository.ClienteRepository;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 import cl.duoc.zona_sur.model.Automovil;
 import cl.duoc.zona_sur.model.Camioneta;
 import cl.duoc.zona_sur.model.Vehiculo;
@@ -16,6 +22,8 @@ import java.time.LocalDate;
 public class VehiculoController {
 
 
+    @FXML
+    private ComboBox<String> comboBoxEstado;
     @FXML
     private TableColumn<Vehiculo, String> tableColumnPatente;
     @FXML
@@ -85,8 +93,6 @@ public class VehiculoController {
     @FXML
     private DatePicker datePickerFechaIngreso;
     @FXML
-    private TextField textFieldEstado;
-    @FXML
     private TextField textFieldTraccion;
     @FXML
     private TextField textFiedCapacidadCarga;
@@ -100,27 +106,138 @@ public class VehiculoController {
     private TextField textFieldDescripcionServicio;
     @FXML
     private TableView<Vehiculo> tableViewVehiculo;
+    @FXML
+    private ComboBox<Cliente> comboBoxCliente;
+    @FXML
+    private Button buttonNuevoCliente;
+
+    private static final int CAPACIDAD_MAX_AUTOMOVIL = 10;
+    private static final int CAPACIDAD_MAX_CAMIONETA = 6;
+
+    private static final java.util.List<String> ESTADOS_TALLER = java.util.List.of(
+            "Recibido",
+            "En diagnóstico",
+            "En reparación",
+            "Listo para entrega",
+            "Entregado"
+    );
+
+    private String estadoActualVehiculo = null;
 
     @FXML
     public void initialize() {
         cargarTabla();
+        configurarEstilosFilas();
+        cargarClientes();
         comboBoxTipo.getItems().addAll("Automovil", "Camioneta");
-        String tipo = comboBoxTipo.getValue();
+        configurarEstadoBotones(false);
+
+        comboBoxEstado.getItems().addAll(ESTADOS_TALLER);
+        comboBoxEstado.setValue("Recibido");
+        comboBoxEstado.setDisable(true);
+
         comboBoxTipo.setOnAction(event -> {
+            String tipoSeleccionado = comboBoxTipo.getValue();
+            boolean esAuto = "Automovil".equals(tipoSeleccionado);
+            boolean esCamioneta = "Camioneta".equals(tipoSeleccionado);
 
-            if ("Automovil".equals(tipo)) {
-
-            } else if ("Camioneta".equals(tipo)) {
-
-            }
-
+            textFieldNumeroPuertas.setDisable(!esAuto);
+            textFieldTransmision.setDisable(!esAuto);
+            textFieldTraccion.setDisable(!esCamioneta);
+            textFiedCapacidadCarga.setDisable(!esCamioneta);
         });
+
     }
 
     @FXML
     public void agregarVehiculo() {
         try {
-            if (comboBoxTipo.getValue() == null) {
+
+            String horasTexto = textFieldHorasObra.getText().trim();
+            if (horasTexto.isEmpty()) {
+                throw new IllegalArgumentException("Las horas de mano de obra no pueden estar vacías.");
+            }
+
+            String tipo = comboBoxTipo.getValue();
+            if (tipo == null || tipo.isEmpty()) {
+                mostrarMensaje("Debe seleccionar un tipo de vehículo.");
+                return;
+            }
+
+            VehiculoRepository vehiculoRepo = new VehiculoRepository();
+            int ocupadosDelTipo = vehiculoRepo.contarVehiculosActivosPorTipo(tipo);
+            int capacidadMaxima = tipo.equals("Automovil") ? CAPACIDAD_MAX_AUTOMOVIL : CAPACIDAD_MAX_CAMIONETA;
+
+            if (ocupadosDelTipo >= capacidadMaxima) {
+                mostrarMensaje("No se puede ingresar el vehículo: se alcanzó la capacidad máxima en taller para "
+                        + tipo + " (" + capacidadMaxima + " cupos activos, sin contar entregados).");
+                return;
+
+            }
+
+            Vehiculo vehiculo;
+
+
+            String patente = textFieldPatente.getText();
+            String marca = textFieldMarca.getText();
+            String modelo = textFieldModelo.getText();
+            int anio = Integer.parseInt(textFieldAnio.getText());
+            double kilometraje = Double.parseDouble(textFieldKilometraje.getText());
+            String descripcionServicio = textFieldDescripcionServicio.getText();
+            double manoObraEstimada = Double.parseDouble(textFieldHorasObra.getText());
+            LocalDate fechaIngreso = datePickerFechaIngreso.getValue();
+            String estado = comboBoxEstado.getValue().toString();
+
+
+            if (tipo.equals("Automovil")) {
+
+                int numPuertas = Integer.parseInt(textFieldNumeroPuertas.getText());
+                String transmicion = textFieldTransmision.getText();
+
+                vehiculo = new Automovil(patente, marca, modelo, anio, kilometraje, descripcionServicio, manoObraEstimada, fechaIngreso, estado, numPuertas, transmicion);
+            } else {
+                String traccion = textFieldTraccion.getText();
+                double capacidadCarga = Double.parseDouble(textFiedCapacidadCarga.getText());
+
+                vehiculo = new Camioneta(patente, marca, modelo, anio, kilometraje, descripcionServicio, manoObraEstimada, fechaIngreso, estado, traccion, capacidadCarga);
+            }
+            Cliente clienteSeleccionado = comboBoxCliente.getValue();
+            if (clienteSeleccionado == null) {
+                labelMensaje.setText("Debe seleccionar un cliente.");
+                return;
+            }
+            int cantidadVehiculos = new ClienteRepository().contarVehiculosPorCliente(clienteSeleccionado.getRut());
+            if (cantidadVehiculos >= 5) {
+                mostrarMensaje("El cliente " + clienteSeleccionado.getNombreCompleto() + " ya tiene el máximo de 5 vehículos.");
+                return;
+            }
+            vehiculo.setCliente(clienteSeleccionado);
+
+            boolean resp = new VehiculoRepository().agregarVehiculo(vehiculo);
+            if (resp) {
+                cargarTabla();
+                mostrarMensaje("Vehiculo Agregado!.");
+                limpiar();
+            } else {
+                mostrarMensaje("Vehiculo No Agregado!.");
+            }
+
+
+
+
+        } catch (NumberFormatException e) {
+            labelMensaje.setText("Ingrese valores númericos válidos");
+        } catch (Exception ex) {
+            labelMensaje.setText(ex.getMessage());
+        }
+
+    }
+
+
+    @FXML
+    public void modificarVehiculo() {
+        try{
+            if(comboBoxTipo.getValue() == null){
                 labelMensaje.setText("Debe de escojer un tipo de vehiculo!.");
                 return;
             }
@@ -136,45 +253,49 @@ public class VehiculoController {
             String descripcionServicio = textFieldDescripcionServicio.getText();
             double manoObraEstimada = Double.parseDouble(textFieldHorasObra.getText());
             LocalDate fechaIngreso = datePickerFechaIngreso.getValue();
-            String estado = textFieldEstado.getText();
+            String estado = comboBoxEstado.getValue().toString();
+            int indiceActual = ESTADOS_TALLER.indexOf(estadoActualVehiculo);
+            int indiceNuevo = ESTADOS_TALLER.indexOf(estado);
 
+            if (indiceNuevo < indiceActual) {
+                labelMensaje.setText("El estado no puede retroceder (actual: " + estadoActualVehiculo + ").");
+                return;
+            }
+            if (indiceNuevo > indiceActual + 1) {
+                labelMensaje.setText("Debe avanzar paso a paso. Siguiente estado permitido: " + ESTADOS_TALLER.get(indiceActual + 1));
+                return;
+            }
             String tipo = comboBoxTipo.getValue();
 
-            if (tipo.equals("Automovil")) {
+            if(tipo.equals("Automovil")) {
 
                 int numPuertas = Integer.parseInt(textFieldNumeroPuertas.getText());
                 String transmicion = textFieldTransmision.getText();
 
-                vehiculo = new Automovil(patente, marca, modelo, anio, kilometraje, descripcionServicio, manoObraEstimada, fechaIngreso, estado, numPuertas, transmicion);
-            } else {
+                vehiculo = new Automovil(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,numPuertas,transmicion);
+            }else{
                 String traccion = textFieldTraccion.getText();
                 double capacidadCarga = Double.parseDouble(textFiedCapacidadCarga.getText());
 
-                vehiculo = new Camioneta(patente, marca, modelo, anio, kilometraje, descripcionServicio, manoObraEstimada, fechaIngreso, estado, traccion, capacidadCarga);
+                vehiculo = new Camioneta(patente,marca,modelo,anio,kilometraje,descripcionServicio,manoObraEstimada,fechaIngreso,estado,traccion,capacidadCarga);
             }
+                vehiculo.setCliente(comboBoxCliente.getValue());
 
-            boolean resp = new VehiculoRepository().agregarVehiculo(vehiculo);
-            if (resp) {
+            boolean resp = new VehiculoRepository().modificarVehiculo(vehiculo);
+            if(resp){
                 cargarTabla();
-                mostrarMensaje("Vehiculo Agregado!.");
+                mostrarMensaje("Vehiculo Modificado!.");
                 limpiar();
-            } else {
-                mostrarMensaje("Vehiculo No Agregado!.");
+            }else{
+                mostrarMensaje("Vehiculo No Modificado!.");
             }
 
 
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException ex){
             labelMensaje.setText("Ingrese valores númericos válidos");
-        } catch (Exception ex) {
+        }catch(Exception ex){
             labelMensaje.setText(ex.getMessage());
         }
-
-    }
-
-
-    @FXML
-    public void modificarVehiculo() {
-
 
     }
 
@@ -209,7 +330,6 @@ public class VehiculoController {
             String patente = textFieldPatente.getText();
             v = new VehiculoRepository().obtenerVehiculo(patente);
 
-            //de aqui en adelante es igual:
             if (v == null) {
                 labelMensaje.setText("Debe seleccionar un Vehiculo!");
                 return;
@@ -220,14 +340,17 @@ public class VehiculoController {
             textFieldMarca.setText(v.getMarca() + "");
             textFieldModelo.setText(v.getModelo() + "");
             textFieldAnio.setText(v.getAnio() + "");
+            comboBoxCliente.setValue(v.getCliente());
+            estadoActualVehiculo = v.getEstado();
 
             if (v instanceof Automovil a) {
                 textFieldNumeroPuertas.setText(((Automovil) v).getNumPuertas() + "");
-                textFieldTransmision.setText(((Automovil) v).getNumPuertas() + "");
+                textFieldTransmision.setText(((Automovil) v).getTransmicion() + "");
             } else if (v instanceof Camioneta c) {
                 textFieldTraccion.setText(((Camioneta) v).getTraccion() + "");
                 textFiedCapacidadCarga.setText(((Camioneta) v).getCapacidadCarga() + "");
             }
+            configurarEstadoBotones(true);
         } catch (Exception ex) {
             labelMensaje.setText(ex.getMessage());
         }
@@ -251,7 +374,7 @@ public class VehiculoController {
         textFiedCapacidadCarga.clear();
         textFieldAnio.clear();
         textFieldDescripcionServicio.clear();
-        textFieldEstado.clear();
+        comboBoxEstado.getSelectionModel().clearSelection();
         textFieldHorasObra.clear();
         textFieldKilometraje.clear();
         textFieldMarca.clear();
@@ -264,6 +387,9 @@ public class VehiculoController {
         datePickerFechaIngreso.setValue(null);
         tableViewVehiculo.getSelectionModel().clearSelection();
         labelMensaje.setText("-");
+        comboBoxEstado.setValue("Recibido");
+        estadoActualVehiculo = null;
+        configurarEstadoBotones(false);
 
     }
 
@@ -279,7 +405,7 @@ public class VehiculoController {
             tableColumnAnio.setCellValueFactory(new PropertyValueFactory<>("anio"));
             tableColumnMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
             tableColumnModelo.setCellValueFactory(new PropertyValueFactory<>("modelo"));
-            tableColumnCliente.setCellValueFactory(new PropertyValueFactory<>("cliente"));
+            tableColumnCliente.setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
             tableColumnEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
             tableColumnFechaIngreso.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
             tableColumnCostoTotal.setCellValueFactory(new PropertyValueFactory<>("costoFinal"));
@@ -290,5 +416,70 @@ public class VehiculoController {
         } catch (Exception ex) {
             mostrarMensaje(ex.getMessage());
         }
+    }
+    private void configurarEstadoBotones(boolean modoEdicion) {
+        textFieldPatente.setDisable(modoEdicion);
+        comboBoxEstado.setDisable(!modoEdicion);
+        buttonAgregar.setDisable(modoEdicion);
+        buttonBuscar.setDisable(modoEdicion);
+        buttonModificar.setDisable(!modoEdicion);
+        buttonEliminar.setDisable(!modoEdicion);
+    }
+
+    private void cargarClientes() {
+        try {
+            ObservableList<Cliente> clientes = FXCollections.observableArrayList(new ClienteRepository().obtenerClientes());
+            comboBoxCliente.setItems(clientes);
+        } catch (Exception ex) {
+            labelMensaje.setText("Error al cargar clientes: " + ex.getMessage());
+        }
+    }
+    @FXML
+    public void abrirVentanaCliente() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/zona_sur/view/cliente-view.fxml"));
+            Parent root = loader.load();
+            Stage stage = new Stage();
+            stage.setTitle("Gestión de Clientes - Zona Sur");
+            stage.setScene(new Scene(root));
+            stage.showAndWait();
+
+            cargarClientes();
+        } catch (Exception ex) {
+            mostrarMensaje("Error al abrir ventana de clientes: " + ex.getMessage());
+        }
+    }
+    private void configurarEstilosFilas() {
+        tableViewVehiculo.setRowFactory(tv -> new TableRow<Vehiculo>() {
+            @Override
+            protected void updateItem(Vehiculo vehiculo, boolean empty) {
+                super.updateItem(vehiculo, empty);
+
+                if (empty || vehiculo == null || vehiculo.getEstado() == null) {
+                    setStyle("");
+                } else {
+                    switch (vehiculo.getEstado()) {
+                        case "Recibido":
+                            setStyle("-fx-background-color: #E3F2FD;");
+                            break;
+                        case "En diagnóstico":
+                            setStyle("-fx-background-color: #FFF9C4;");
+                            break;
+                        case "En reparación":
+                            setStyle("-fx-background-color: #FFE0B2;");
+                            break;
+                        case "Listo para entrega":
+                            setStyle("-fx-background-color: #C8E6C9;");
+                            break;
+                        case "Entregado":
+                            setStyle("-fx-background-color: #E0E0E0; -fx-text-fill: #616161;");
+                            break;
+                        default:
+                            setStyle("");
+                            break;
+                    }
+                }
+            }
+        });
     }
 }
