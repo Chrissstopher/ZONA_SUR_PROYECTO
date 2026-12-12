@@ -23,6 +23,8 @@ public class VehiculoController {
 
 
     @FXML
+    private ComboBox<String> comboBoxEstado;
+    @FXML
     private TableColumn<Vehiculo, String> tableColumnPatente;
     @FXML
     private TableColumn<Vehiculo, String> tableColumnMarca;
@@ -91,8 +93,6 @@ public class VehiculoController {
     @FXML
     private DatePicker datePickerFechaIngreso;
     @FXML
-    private TextField textFieldEstado;
-    @FXML
     private TextField textFieldTraccion;
     @FXML
     private TextField textFiedCapacidadCarga;
@@ -111,12 +111,27 @@ public class VehiculoController {
     @FXML
     private Button buttonNuevoCliente;
 
+    private static final java.util.List<String> ESTADOS_TALLER = java.util.List.of(
+            "Recibido",
+            "En diagnóstico",
+            "En reparación",
+            "Listo para entrega",
+            "Entregado"
+    );
+
+    private String estadoActualVehiculo = null;
+
     @FXML
     public void initialize() {
         cargarTabla();
+        configurarEstilosFilas();
         cargarClientes();
         comboBoxTipo.getItems().addAll("Automovil", "Camioneta");
         configurarEstadoBotones(false);
+
+        comboBoxEstado.getItems().addAll(ESTADOS_TALLER);
+        comboBoxEstado.setValue("Recibido");
+        comboBoxEstado.setDisable(true);
 
         comboBoxTipo.setOnAction(event -> {
             String tipoSeleccionado = comboBoxTipo.getValue();
@@ -150,7 +165,7 @@ public class VehiculoController {
             String descripcionServicio = textFieldDescripcionServicio.getText();
             double manoObraEstimada = Double.parseDouble(textFieldHorasObra.getText());
             LocalDate fechaIngreso = datePickerFechaIngreso.getValue();
-            String estado = textFieldEstado.getText();
+            String estado = comboBoxEstado.getValue().toString();
 
             String tipo = comboBoxTipo.getValue();
 
@@ -216,8 +231,18 @@ public class VehiculoController {
             String descripcionServicio = textFieldDescripcionServicio.getText();
             double manoObraEstimada = Double.parseDouble(textFieldHorasObra.getText());
             LocalDate fechaIngreso = datePickerFechaIngreso.getValue();
-            String estado = textFieldEstado.getText();
+            String estado = comboBoxEstado.getValue().toString();
+            int indiceActual = ESTADOS_TALLER.indexOf(estadoActualVehiculo);
+            int indiceNuevo = ESTADOS_TALLER.indexOf(estado);
 
+            if (indiceNuevo < indiceActual) {
+                labelMensaje.setText("El estado no puede retroceder (actual: " + estadoActualVehiculo + ").");
+                return;
+            }
+            if (indiceNuevo > indiceActual + 1) {
+                labelMensaje.setText("Debe avanzar paso a paso. Siguiente estado permitido: " + ESTADOS_TALLER.get(indiceActual + 1));
+                return;
+            }
             String tipo = comboBoxTipo.getValue();
 
             if(tipo.equals("Automovil")) {
@@ -294,6 +319,7 @@ public class VehiculoController {
             textFieldModelo.setText(v.getModelo() + "");
             textFieldAnio.setText(v.getAnio() + "");
             comboBoxCliente.setValue(v.getCliente());
+            estadoActualVehiculo = v.getEstado();
 
             if (v instanceof Automovil a) {
                 textFieldNumeroPuertas.setText(((Automovil) v).getNumPuertas() + "");
@@ -326,7 +352,7 @@ public class VehiculoController {
         textFiedCapacidadCarga.clear();
         textFieldAnio.clear();
         textFieldDescripcionServicio.clear();
-        textFieldEstado.clear();
+        comboBoxEstado.getSelectionModel().clearSelection();
         textFieldHorasObra.clear();
         textFieldKilometraje.clear();
         textFieldMarca.clear();
@@ -339,7 +365,8 @@ public class VehiculoController {
         datePickerFechaIngreso.setValue(null);
         tableViewVehiculo.getSelectionModel().clearSelection();
         labelMensaje.setText("-");
-        comboBoxCliente.getSelectionModel().clearSelection();
+        comboBoxEstado.setValue("Recibido");
+        estadoActualVehiculo = null;
         configurarEstadoBotones(false);
 
     }
@@ -369,12 +396,14 @@ public class VehiculoController {
         }
     }
     private void configurarEstadoBotones(boolean modoEdicion) {
-
+        textFieldPatente.setDisable(modoEdicion);
+        comboBoxEstado.setDisable(!modoEdicion);
         buttonAgregar.setDisable(modoEdicion);
         buttonBuscar.setDisable(modoEdicion);
         buttonModificar.setDisable(!modoEdicion);
         buttonEliminar.setDisable(!modoEdicion);
     }
+
     private void cargarClientes() {
         try {
             ObservableList<Cliente> clientes = FXCollections.observableArrayList(new ClienteRepository().obtenerClientes());
@@ -397,5 +426,38 @@ public class VehiculoController {
         } catch (Exception ex) {
             mostrarMensaje("Error al abrir ventana de clientes: " + ex.getMessage());
         }
+    }
+    private void configurarEstilosFilas() {
+        tableViewVehiculo.setRowFactory(tv -> new TableRow<Vehiculo>() {
+            @Override
+            protected void updateItem(Vehiculo vehiculo, boolean empty) {
+                super.updateItem(vehiculo, empty);
+
+                if (empty || vehiculo == null || vehiculo.getEstado() == null) {
+                    setStyle("");
+                } else {
+                    switch (vehiculo.getEstado()) {
+                        case "Recibido":
+                            setStyle("-fx-background-color: #E3F2FD;");
+                            break;
+                        case "En diagnóstico":
+                            setStyle("-fx-background-color: #FFF9C4;");
+                            break;
+                        case "En reparación":
+                            setStyle("-fx-background-color: #FFE0B2;");
+                            break;
+                        case "Listo para entrega":
+                            setStyle("-fx-background-color: #C8E6C9;");
+                            break;
+                        case "Entregado":
+                            setStyle("-fx-background-color: #E0E0E0; -fx-text-fill: #616161;");
+                            break;
+                        default:
+                            setStyle("");
+                            break;
+                    }
+                }
+            }
+        });
     }
 }
