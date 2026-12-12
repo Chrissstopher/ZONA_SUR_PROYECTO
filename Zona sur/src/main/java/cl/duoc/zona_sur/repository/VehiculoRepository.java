@@ -217,7 +217,6 @@ public class VehiculoRepository {
         }
         return v;
     }
-
     public int contarVehiculosActivosPorTipo(String tipo) throws SQLException {
         int cantidad = 0;
         try {

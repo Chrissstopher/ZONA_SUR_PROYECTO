@@ -42,7 +42,7 @@ public abstract class Vehiculo {
     public String getPatente() {
         return patente;
     }
-
+    
     public void setPatente(String patente) {
         if (patente == null || patente.trim().isEmpty()) {
             throw new IllegalArgumentException("La patente no puede estar vacía.");

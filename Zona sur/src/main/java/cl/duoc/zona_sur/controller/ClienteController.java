@@ -18,6 +18,7 @@ public class ClienteController {
     private TextField textFieldTelefono;
     @FXML
     private TextField textFieldCorreo;
+
     @FXML
     private Button buttonAgregar;
     @FXML
@@ -26,6 +27,7 @@ public class ClienteController {
     private Button buttonModificar;
     @FXML
     private Button buttonEliminar;
+
     @FXML
     private TableView<Cliente> tableViewCliente;
     @FXML
@@ -36,9 +38,9 @@ public class ClienteController {
     private TableColumn<Cliente, Integer> tableColumnTelefono;
     @FXML
     private TableColumn<Cliente, String> tableColumnCorreo;
+
     @FXML
     private Label labelMensaje;
-
 
     @FXML
     public void initialize() {
